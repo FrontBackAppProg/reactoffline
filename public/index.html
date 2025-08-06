@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="./favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="Web site created using create-react-app"
+    />
+    <link rel="apple-touch-icon" href="./logo192.png" />
+    <link rel="manifest" href="./manifest.json" />
+    <title>React</title>
+    <script>
+      // Debug logging function
+      function debugLog(message, data = null) {
+        console.log(`[DEBUG] ${message}`, data);
+        
+        // Only try to show on screen if body exists
+        if (document.body) {
+          const debugDiv = document.getElementById('debug') || createDebugDiv();
+          const p = document.createElement('p');
+          p.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+          if (data) p.textContent += ` - ${JSON.stringify(data)}`;
+          debugDiv.appendChild(p);
+          debugDiv.scrollTop = debugDiv.scrollHeight;
+        }
+      }
+      
+      function createDebugDiv() {
+        const div = document.createElement('div');
+        div.id = 'debug';
+        div.style.cssText = `
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 200px;
+          background: rgba(0,0,0,0.8);
+          color: lime;
+          font-family: monospace;
+          font-size: 12px;
+          padding: 10px;
+          overflow-y: auto;
+          z-index: 9999;
+          border-bottom: 2px solid lime;
+        `;
+        
+        // Wait for body to exist
+        if (document.body) {
+          document.body.appendChild(div);
+        } else {
+          document.addEventListener('DOMContentLoaded', () => {
+            document.body.appendChild(div);
+          });
+        }
+        return div;
+      }
+      
+      // Start debugging immediately
+      debugLog('HTML file loaded, starting debug...');
+      
+      // Check if we're on mobile
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      debugLog('Device check', { isMobile, userAgent: navigator.userAgent });
+      
+      // Check service worker support
+      debugLog('Service Worker support', { supported: 'serviceWorker' in navigator });
+      
+      // DOM ready check
+      document.addEventListener('DOMContentLoaded', () => {
+        debugLog('DOM Content Loaded');
+        
+        // Check if root div exists
+        const root = document.getElementById('root');
+        debugLog('Root div check', { exists: !!root, innerHTML: root ? root.innerHTML : 'null' });
+      });
+    </script>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root">
+      <!-- Fallback content for debugging -->
+      <div style="padding: 220px 20px 20px; font-family: Arial;">
+        <h1 style="color: red;">Hi there (Fallback - React not loaded)</h1>
+        <p>If you see this, React hasn't loaded properly.</p>
+      </div>
+    </div>
+    
+    <script>
+      debugLog('Body script executing...');
+      
+      // Mock React and ReactDOM for debugging
+      window.React = window.React || {
+        createElement: function(type, props, ...children) {
+          debugLog('React.createElement called', { type, props, children });
+          const element = document.createElement(type);
+          if (props) {
+            Object.keys(props).forEach(key => {
+              if (key === 'className') element.className = props[key];
+              else element.setAttribute(key, props[key]);
+            });
+          }
+          children.forEach(child => {
+            if (typeof child === 'string') element.textContent = child;
+            else if (child) element.appendChild(child);
+          });
+          return element;
+        }
+      };
+      
+      window.ReactDOM = window.ReactDOM || {
+        render: function(element, container) {
+          debugLog('ReactDOM.render called', { element, container });
+          try {
+            if (typeof element === 'function') {
+              element = element();
+            }
+            if (element && container) {
+              container.innerHTML = '';
+              container.appendChild(element);
+              debugLog('ReactDOM.render success - content rendered');
+            }
+          } catch (error) {
+            debugLog('ReactDOM.render error', error.message);
+          }
+        }
+      };
+      
+      // Mock App component
+      function App() {
+        debugLog('App component called');
+        const div = document.createElement('div');
+        div.style.cssText = 'margin-top: 220px; padding: 20px; font-family: Arial;';
+        
+        const h1 = document.createElement('h1');
+        h1.textContent = 'Hi there';
+        h1.style.color = 'green';
+        div.appendChild(h1);
+        
+        const p = document.createElement('p');
+        p.textContent = 'React is working! (Mock version for debugging)';
+        div.appendChild(p);
+        
+        debugLog('App component created element');
+        return div;
+      }
+      
+      // Try to render the app
+      window.addEventListener('load', () => {
+        debugLog('Window load event fired');
+        
+        try {
+          const root = document.getElementById('root');
+          if (root) {
+            debugLog('Attempting to render App...');
+            ReactDOM.render(App(), root);
+          } else {
+            debugLog('ERROR: Root element not found!');
+          }
+        } catch (error) {
+          debugLog('Error during render', error.message);
+        }
+        
+        // Service Worker registration with debug
+        if('serviceWorker' in navigator) {
+          debugLog('Registering service worker...');
+          navigator.serviceWorker.register('./serviceworker.js')
+            .then((reg) => {
+              debugLog('Service Worker Success', reg.scope);
+            })
+            .catch((err) => {
+              debugLog('Service Worker Failure', err.message);
+            });
+        } else {
+          debugLog('Service Worker not supported');
+        }
+      });
+      
+      debugLog('All scripts loaded, waiting for window load...');
+    </script>
+  </body>
+</html>
